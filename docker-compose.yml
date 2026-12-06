@@ -6,10 +6,10 @@ services:
     container_name: oracledb-free
     environment:
       # Contraseña para el usuario SYS (administrador)
-      ORACLE_PASSWORD: manager      
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       # Usuario y contraseña para un usuario de aplicación (opcional)
       # APP_USER: usuario
-      # APP_USER_PASSWORD: usuario
+      # APP_USER_PASSWORD: tu_contrasena_aqui
       
       # Nombre de la base de datos (opcional, por defecto: FREEPDB1)
       ORACLE_DATABASE: orabd
