@@ -85,3 +85,47 @@ English B1: "To migrate to OCI, I first check compatibility with CPAT. If downti
 
 - Oracle ZDM: https://docs.oracle.com/en/database/oracle/zero-downtime-migration/zdmna
 - Data Pump hacia Autonomous Database: https://docs.oracle.com/en/cloud/paas/autonomous-database/dedicated/adbaa/load-data-using-oracle-data-pump.html
+
+## 8. exp/imp clásico vs Data Pump (27 dic 2026)
+
+En Oracle 9i → 11g, con `exp`/`imp` clásico, antes de importar había que crear la estructura: tablespaces, usuarios y esquemas. Si no existían, la importación daba error.
+
+Con Data Pump (`expdp`/`impdp`) es más flexible:
+
+- Puede crear el usuario/esquema destino si importas con privilegios suficientes (por ejemplo, como SYS).
+- `REMAP_SCHEMA=viejo:nuevo` importa en otro esquema.
+- `REMAP_TABLESPACE=viejo:nuevo` pone los datos en otro tablespace.
+- Si quieres el **mismo esquema y el mismo tablespace**, no uses REMAP. Ojo: en modo `schemas=` el tablespace destino debe existir o hay que remapearlo; con `full=y` el DDL de tablespaces viaja en el dump si las rutas de datafiles existen en destino.
+- Permite paralelismo (`parallel=`), compresión y filtros (`exclude=`, `include=`).
+
+### Un esquema, como SYS
+
+```bash
+expdp "/ as sysdba" schemas=APP directory=DATA_PUMP_DIR dumpfile=app.dmp logfile=exp.log
+impdp "/ as sysdba" schemas=APP directory=DATA_PUMP_DIR dumpfile=app.dmp logfile=imp.log
+```
+
+### Todos los esquemas de aplicación (sin SYS/SYSTEM)
+
+No exportes SYS ni SYSTEM: lista solo los esquemas de aplicación.
+
+```bash
+expdp "/ as sysdba" schemas=APP1,APP2,APP3 directory=DATA_PUMP_DIR dumpfile=apps.dmp logfile=exp.log
+impdp "/ as sysdba" schemas=APP1,APP2,APP3 directory=DATA_PUMP_DIR dumpfile=apps.dmp logfile=imp.log
+```
+
+### Lista de esquemas desde un archivo .txt
+
+`esquemas.txt` con un esquema por línea:
+
+```bash
+SCHEMAS=$(paste -sd, esquemas.txt)
+expdp "/ as sysdba" schemas=$SCHEMAS directory=DATA_PUMP_DIR dumpfile=apps.dmp logfile=exp.log
+impdp "/ as sysdba" schemas=$SCHEMAS directory=DATA_PUMP_DIR dumpfile=apps.dmp logfile=imp.log
+```
+
+### Frase de entrevista
+
+Español: "En 9i con exp/imp tenía que precrear tablespaces, usuarios y esquemas o la importación fallaba. Con Data Pump importo como SYS, sin REMAP si quiero el mismo esquema y tablespace, y con REMAP_SCHEMA o REMAP_TABLESPACE si el destino cambia; exporto solo los esquemas de aplicación, nunca SYS ni SYSTEM."
+
+English B1: "In Oracle 9i, with classic exp/imp, I had to create tablespaces, users and schemas before the import, or it failed. With Data Pump I import as SYS, without REMAP if I want the same schema and tablespace, and with REMAP_SCHEMA or REMAP_TABLESPACE if the target changes. I export only the application schemas, never SYS or SYSTEM."
