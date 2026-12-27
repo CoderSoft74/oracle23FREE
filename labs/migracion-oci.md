@@ -79,7 +79,7 @@ Los dump files se suben a un bucket **privado** de OCI Object Storage en la mism
 
 Español: "Para migrar a OCI primero hago inventario y CPAT, elijo destino según cuánto quiero administrar, y si el downtime debe ser mínimo uso Data Pump con GoldenGate CDC, red privada y wallet; si hay ventana amplia, Data Pump solo. ZDM puede orquestar todo el proceso."
 
-Inglés B1 (English B1): "To migrate to OCI, I first check compatibility with CPAT. If downtime must be very low, I use Data Pump for the initial load and GoldenGate CDC to sync the changes, with a private network and a wallet connection. If we have a maintenance window, Data Pump alone is enough."
+English B1: "To migrate to OCI, I first check compatibility with CPAT. If downtime must be very low, I use Data Pump for the initial load and GoldenGate CDC to sync the changes, with a private network and a wallet connection. If we have a maintenance window, Data Pump alone is enough."
 
 ## Fuentes
 
@@ -128,4 +128,4 @@ impdp "/ as sysdba" schemas=$SCHEMAS directory=DATA_PUMP_DIR dumpfile=apps.dmp l
 
 Español: "En 9i con exp/imp tenía que precrear tablespaces, usuarios y esquemas o la importación fallaba. Con Data Pump importo como SYS, sin REMAP si quiero el mismo esquema y tablespace, y con REMAP_SCHEMA o REMAP_TABLESPACE si el destino cambia; exporto solo los esquemas de aplicación, nunca SYS ni SYSTEM."
 
-Inglés B1 (English B1): "In Oracle 9i, with classic exp/imp, I had to create tablespaces, users and schemas before the import, or it failed. With Data Pump I import as SYS, without REMAP if I want the same schema and tablespace, and with REMAP_SCHEMA or REMAP_TABLESPACE if the target changes. I export only the application schemas, never SYS or SYSTEM."
+English B1: "In Oracle 9i, with classic exp/imp, I had to create tablespaces, users and schemas before the import, or it failed. With Data Pump I import as SYS, without REMAP if I want the same schema and tablespace, and with REMAP_SCHEMA or REMAP_TABLESPACE if the target changes. I export only the application schemas, never SYS or SYSTEM."
